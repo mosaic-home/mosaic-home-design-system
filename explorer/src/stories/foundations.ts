@@ -7,6 +7,10 @@ import { createKbd } from '../../../src/web/foundations/kbd.ts';
 import { createBackdrop, type BackdropOptions } from '../../../src/web/foundations/backdrop.ts';
 import { createBootSplash } from '../../../src/web/foundations/bootSplash.ts';
 import { createButton } from '../../../src/web/actions/button.ts';
+import { createAppearanceSettings } from '../../../src/web/foundations/appearanceSettings.ts';
+import { bindAppearance } from '../../../src/web/appearance.ts';
+import { createPreferenceStore } from '../../../src/web/preferences.ts';
+import { createCard } from '../../../src/web/data-display/card.ts';
 import type { TextRole } from '../../../src/tokens/types.ts';
 import type { Story } from './types.ts';
 
@@ -157,6 +161,26 @@ export const foundationsStories: Story[] = [
       boot();
       const still = h('div', { style: `${frame}; height: 240px` }, createBootSplash({ name: 'Mosaic Home', message: 'Waiting for the network', inline: true }).el);
       return h('div', { class: 'ex-stack' }, createText('Boots, shows progress, then fades out', { variant: 'label', tone: 'muted' }), host, createText('Without progress', { variant: 'label', tone: 'muted' }), still);
+    },
+  },
+  {
+    id: 'appearance-settings',
+    render: (tokens) => {
+      // A device-only store for the gallery; an app passes its own PreferenceStorage to share the choice.
+      const store = createPreferenceStore({ key: 'mh-explorer.appearance' });
+      const preview = h(
+        'div',
+        { class: 'mh-root mh-canvas', style: 'padding: var(--mh-space-md); border: var(--mh-border-width) solid var(--mh-outline); border-radius: var(--mh-radius-lg)' },
+        createCard({ title: 'Living room', body: createText('21.5° and 46% humidity. This card wears the chosen look.', { tone: 'muted' }) }).el,
+      );
+      bindAppearance(store, preview, { deviceClass: tokens.deviceClass });
+      return h(
+        'div',
+        { class: 'ex-stack' },
+        createText('Preview of the choice', { variant: 'label', tone: 'muted' }),
+        preview,
+        createAppearanceSettings({ store }).el,
+      );
     },
   },
 ];

@@ -10,6 +10,8 @@ export interface MenuItem {
   shortcut?: string;
   danger?: boolean;
   disabled?: boolean;
+  /** Makes the item a link (`<a role="menuitem">`) that goes there when chosen; `onSelect` still runs first. */
+  href?: string;
 }
 
 export interface MenuSeparator {
@@ -29,6 +31,8 @@ export interface MenuOptions {
   placement?: MenuPlacement;
   /** Portals into the nearest `[data-mh-theme]` ancestor of this element (default: the anchor's). */
   container?: HTMLElement | null;
+  /** Shown above the items (`role="none"`, not focusable): who is signed in, a short note. */
+  header?: HTMLElement;
 }
 
 export interface MenuHandle {
@@ -37,6 +41,8 @@ export interface MenuHandle {
   close(): void;
   isOpen(): boolean;
   setItems(items: readonly MenuEntry[]): void;
+  /** Replaces the header (null removes it). */
+  setHeader(header: HTMLElement | null): void;
   /** Detaches the menu and its listeners from the anchor. */
   destroy(): void;
 }
@@ -49,8 +55,9 @@ export function menuItemClass(item: MenuItem): string {
 
 /**
  * `.mh-menu` (`role="menu"`): a list of `.mh-menu__item` actions (`--danger`, `aria-disabled`) and
- * `.mh-menu__separator`s, anchored to a button. Arrow keys, Home and End move a roving focus, typing a letter jumps
- * to the next item starting with it, Enter or Space chooses, Escape closes back to the button, Tab closes.
+ * `.mh-menu__separator`s (items with `href` are links), under an optional `header`, anchored to a button. Arrow
+ * keys, Home and End move a roving focus, typing a letter jumps to the next item starting with it, Enter or Space
+ * chooses, Escape closes back to the button, Tab closes.
  */
 export function createMenu(options: MenuOptions): MenuHandle {
   const anchor = options.anchor;
@@ -58,34 +65,43 @@ export function createMenu(options: MenuOptions): MenuHandle {
   const el = h('div', { class: 'mh-menu', role: 'menu', id: uid('mh-menu'), 'aria-labelledby': anchor.id, tabindex: -1 });
   anchor.setAttribute('aria-haspopup', 'menu');
   anchor.setAttribute('aria-expanded', 'false');
-  let items: HTMLButtonElement[] = [];
+  let items: HTMLElement[] = [];
   let opened = false;
+  let header: HTMLElement | null = null;
+  let entries: readonly MenuEntry[] = [];
 
-  const render = (entries: readonly MenuEntry[]): void => {
+  const render = (): void => {
     items = [];
+    if (header) header.setAttribute('role', 'none');
     el.replaceChildren(
+      ...(header ? [header] : []),
       ...entries.map((entry) => {
         if (!isItem(entry)) return h('div', { class: 'mh-menu__separator', role: 'separator' });
-        const btn = h(
-          'button',
-          { type: 'button', class: menuItemClass(entry), role: 'menuitem', tabindex: -1, 'aria-disabled': entry.disabled ? 'true' : null, 'data-value': entry.value },
+        const content = [
           entry.icon ? createIcon(entry.icon, { class: 'mh-menu__icon' }) : null,
           h('span', { class: 'mh-menu__label' }, entry.label),
           entry.shortcut ? h('kbd', { class: 'mh-menu__shortcut' }, entry.shortcut) : null,
-        );
-        btn.addEventListener('click', () => {
-          if (entry.disabled) return;
-          close(true);
+        ];
+        const attrs = { class: menuItemClass(entry), role: 'menuitem', tabindex: -1, 'aria-disabled': entry.disabled ? 'true' : null, 'data-value': entry.value };
+        const item: HTMLElement =
+          entry.href !== undefined && !entry.disabled ? h('a', { ...attrs, href: entry.href }, ...content) : h('button', { ...attrs, type: 'button' }, ...content);
+        item.addEventListener('click', (event) => {
+          if (entry.disabled) {
+            event.preventDefault();
+            return;
+          }
+          // A link navigates on its own; focus stays where the page puts it.
+          close(entry.href === undefined);
           options.onSelect?.(entry.value);
         });
-        items.push(btn);
-        return btn;
+        items.push(item);
+        return item;
       }),
     );
   };
 
-  const enabled = (): HTMLButtonElement[] => items.filter((b) => b.getAttribute('aria-disabled') !== 'true');
-  const focusItem = (btn: HTMLButtonElement | undefined): void => {
+  const enabled = (): HTMLElement[] => items.filter((b) => b.getAttribute('aria-disabled') !== 'true');
+  const focusItem = (btn: HTMLElement | undefined): void => {
     if (!btn) return;
     for (const b of items) b.tabIndex = b === btn ? 0 : -1;
     btn.focus({ preventScroll: true });
@@ -141,8 +157,15 @@ export function createMenu(options: MenuOptions): MenuHandle {
 
   el.addEventListener('keydown', (e) => {
     const list = enabled();
-    const i = list.indexOf(document.activeElement as HTMLButtonElement);
+    const i = list.indexOf(document.activeElement as HTMLElement);
     switch (e.key) {
+      case ' ':
+        // Space chooses a link item too (buttons do it natively).
+        if (document.activeElement instanceof HTMLAnchorElement && list[i]) {
+          e.preventDefault();
+          list[i].click();
+        }
+        break;
       case 'ArrowDown':
         e.preventDefault();
         focusItem(list[(i + 1) % list.length]);
@@ -187,13 +210,26 @@ export function createMenu(options: MenuOptions): MenuHandle {
     if (opened && next && !el.contains(next) && next !== anchor) close(false);
   });
 
-  render(options.items);
+  header = options.header ?? null;
+  entries = options.items;
+  render();
   return {
     el,
     open,
     close: () => close(true),
     isOpen: () => opened,
-    setItems: render,
+    setItems(next) {
+      entries = next;
+      render();
+    },
+    setHeader(next) {
+      // Only the header changes: the items (and the focus on one) stay.
+      next?.setAttribute('role', 'none');
+      if (header && next) header.replaceWith(next);
+      else if (header) header.remove();
+      else if (next) el.prepend(next);
+      header = next;
+    },
     destroy() {
       close(false);
       anchor.removeEventListener('click', onAnchorClick);

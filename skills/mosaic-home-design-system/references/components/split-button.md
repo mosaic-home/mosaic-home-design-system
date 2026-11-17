@@ -53,6 +53,8 @@ export interface MenuHandle {
   close(): void;
   isOpen(): boolean;
   setItems(items: readonly MenuEntry[]): void;
+  /** Replaces the header (null removes it). */
+  setHeader(header: HTMLElement | null): void;
   /** Detaches the menu and its listeners from the anchor. */
   destroy(): void;
 }
@@ -65,6 +67,8 @@ export interface MenuItem {
   shortcut?: string;
   danger?: boolean;
   disabled?: boolean;
+  /** Makes the item a link (`<a role="menuitem">`) that goes there when chosen; `onSelect` still runs first. */
+  href?: string;
 }
 ```
 

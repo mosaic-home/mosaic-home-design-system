@@ -1,5 +1,5 @@
 // layout group: React bindings. Same DOM and classes as the web renderer.
-import { mdiChevronDown, mdiDotsHorizontal, mdiDragVertical } from '@mdi/js';
+import { mdiAccount, mdiApps, mdiChevronDown, mdiDotsHorizontal, mdiDragVertical } from '@mdi/js';
 import {
   createContext,
   createElement,
@@ -19,6 +19,10 @@ import { buttonClass } from '../web/actions/button.ts';
 import { cx } from '../web/dom.ts';
 import type { IconName } from '../web/icons.ts';
 import { appShellClass, type AppShellNav } from '../web/layout/appShell.ts';
+import { accountAvatarClass, accountMenuLabel, attachAccountMenu, type AccountMenuItem, type AccountUser } from '../web/layout/accountMenu.ts';
+import { appSwitcherButtonClass, attachAppSwitcher, type AppLink } from '../web/layout/appSwitcher.ts';
+import { avatarInitials } from '../web/data-display/avatar.ts';
+import type { MenuPlacement } from '../web/overlays/menu.ts';
 import {
   clampOnboardingStep,
   defaultOnboardingLabels,
@@ -517,6 +521,127 @@ export function AppShell({ title, subtitle, leading, actions, nav, navPosition, 
       </div>
       {status && <div className="mh-app-shell__status">{status}</div>}
     </div>
+  );
+}
+
+export type { AccountMenuItem, AccountUser } from '../web/layout/accountMenu.ts';
+export type { AppLink } from '../web/layout/appSwitcher.ts';
+
+// Account menu -------------------------------------------------------------------------------------------------
+
+export interface AccountMenuProps {
+  /** null while it isn't known yet: a neutral avatar and no name. */
+  user: AccountUser | null;
+  items?: readonly AccountMenuItem[];
+  signOut?: { href: string; label?: string };
+  onSelect?: (value: string) => void;
+  label?: string;
+  placement?: MenuPlacement;
+  className?: string;
+}
+
+/** The avatar inside the account button: same DOM as `createAccountAvatar`. */
+function AccountAvatar({ user }: { user: AccountUser | null }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (!user)
+    return (
+      <span className={accountAvatarClass(null)} aria-hidden="true">
+        <Icon icon={mdiAccount} className="mh-account-menu__person" />
+      </span>
+    );
+  return (
+    <span className={accountAvatarClass(user)} aria-hidden="true">
+      <span className="mh-avatar__initials">{avatarInitials(user.name)}</span>
+      {user.pictureUrl && (
+        <img
+          className="mh-avatar__image"
+          referrerPolicy="no-referrer"
+          decoding="async"
+          alt=""
+          src={user.pictureUrl}
+          hidden={failed === user.pictureUrl}
+          onError={() => setFailed(user.pictureUrl ?? null)}
+        />
+      )}
+    </span>
+  );
+}
+
+/** `createAccountMenu`: the avatar button rendered here, the menu attached to it. */
+export function AccountMenu({ user, items, signOut, onSelect, label = 'Account', placement, className }: AccountMenuProps) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const handle = useRef<ReturnType<typeof attachAccountMenu> | null>(null);
+  const onSelectRef = useLatest(onSelect);
+  const latest = useLatest({ user, items });
+  const signOutHref = signOut?.href;
+  const signOutLabel = signOut?.label;
+  useEffect(() => {
+    if (!ref.current) return;
+    const a = attachAccountMenu(ref.current, {
+      user: latest.current.user,
+      items: latest.current.items,
+      signOut: signOutHref === undefined ? undefined : { href: signOutHref, label: signOutLabel },
+      placement,
+      onSelect: (value) => onSelectRef.current?.(value),
+    });
+    handle.current = a;
+    return () => {
+      a.destroy();
+      handle.current = null;
+    };
+  }, [placement, signOutHref, signOutLabel, latest, onSelectRef]);
+  // By content, so inline objects and arrays don't rebuild an open menu on every render.
+  const userKey = JSON.stringify(user);
+  const itemsKey = JSON.stringify(items ?? []);
+  useEffect(() => {
+    handle.current?.setUser(latest.current.user);
+  }, [userKey, latest]);
+  useEffect(() => {
+    handle.current?.setItems(latest.current.items ?? []);
+  }, [itemsKey, latest]);
+  const title = user ? (user.email ? `${user.name} (${user.email})` : user.name) : label;
+  return (
+    <button ref={ref} type="button" className={cx('mh-account-menu', className)} aria-label={accountMenuLabel(user, label)} title={title}>
+      <AccountAvatar key={user?.pictureUrl ?? ''} user={user} />
+    </button>
+  );
+}
+
+// App switcher -------------------------------------------------------------------------------------------------
+
+export interface AppSwitcherProps {
+  apps: readonly AppLink[];
+  /** The id of this app: its tile gets `aria-current="page"`. */
+  current?: string;
+  label?: string;
+  className?: string;
+}
+
+/** `createAppSwitcher`: the grid button rendered here, the popover of tiles attached to it. */
+export function AppSwitcher({ apps, current, label = 'Apps', className }: AppSwitcherProps) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const handle = useRef<ReturnType<typeof attachAppSwitcher> | null>(null);
+  const latest = useLatest({ apps, current });
+  useEffect(() => {
+    if (!ref.current) return;
+    const a = attachAppSwitcher(ref.current, { apps: latest.current.apps, current: latest.current.current, label });
+    handle.current = a;
+    return () => {
+      a.destroy();
+      handle.current = null;
+    };
+  }, [label, latest]);
+  const appsKey = JSON.stringify(apps);
+  useEffect(() => {
+    handle.current?.setApps(latest.current.apps);
+  }, [appsKey, latest]);
+  useEffect(() => {
+    handle.current?.setCurrent(current);
+  }, [current]);
+  return (
+    <button ref={ref} type="button" className={cx(appSwitcherButtonClass(), className)} aria-label={label} title={label}>
+      <Icon icon={mdiApps} />
+    </button>
   );
 }
 

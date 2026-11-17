@@ -476,8 +476,8 @@ export function Steps({ steps, current = 0, orientation, label = 'Progress', onS
 export interface NavRailProps {
   items: readonly NavRailItem[];
   footerItems?: readonly NavRailItem[];
-  /** Controlled: the selected id. */
-  value?: string;
+  /** Controlled: the selected id; null or undefined marks nothing. */
+  value?: string | null;
   onChange?: (id: string) => void;
   label?: string;
   expanded?: boolean;
@@ -487,7 +487,7 @@ export interface NavRailProps {
 }
 
 /** Same DOM and classes as `createNavRail`; controlled through `value` / `onChange`. */
-export function NavRail({ items, footerItems, value = '', onChange, label = 'Main', expanded, labels = 'all', header, className }: NavRailProps) {
+export function NavRail({ items, footerItems, value = null, onChange, label = 'Main', expanded, labels = 'all', header, className }: NavRailProps) {
   const list = (entries: readonly NavRailItem[], footer: boolean) => (
     <ul className={cx('mh-nav-rail__list', footer && 'mh-nav-rail__list--footer')}>
       {entries.map((item) => {

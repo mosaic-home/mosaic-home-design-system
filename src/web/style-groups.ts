@@ -17,11 +17,11 @@ export const STYLE_GROUPS: readonly StyleGroup[] = [
   { id: 'pickers', needs: ['actions', 'text-inputs', 'overlays'] },
   { id: 'navigation', needs: ['actions'] },
   { id: 'feedback', needs: ['actions'] },
-  { id: 'foundations', needs: ['feedback'] },
+  { id: 'foundations', needs: ['actions', 'choice-inputs', 'feedback'] },
   { id: 'data-display', needs: ['actions', 'choice-inputs'] },
   { id: 'charts', needs: [] },
   { id: 'media', needs: ['actions', 'choice-inputs'] },
-  { id: 'layout', needs: ['actions'] },
+  { id: 'layout', needs: ['actions', 'overlays', 'navigation', 'data-display'] },
   { id: 'home', needs: ['actions', 'choice-inputs', 'text-inputs', 'feedback', 'data-display', 'charts', 'layout'] },
 ];
 

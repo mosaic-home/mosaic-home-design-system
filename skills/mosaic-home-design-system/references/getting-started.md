@@ -97,7 +97,74 @@ Icons are [Material Design Icons](https://pictogrammers.com/library/mdi/) paths 
 import '@mosaic-home/design-system/icons';
 ```
 
-## 6. Make it yours
+## 6. Account, apps and shared preferences
+
+A family of apps can share one title bar and one set of preferences: who is signed in, a switcher to the other
+apps, and the look a person picked, the same in every app and on every device.
+
+**The title bar.** Put an app switcher and an account menu in the app shell's `actions`, switcher first:
+
+```ts
+import { mdiPaletteOutline } from '@mdi/js';
+import { createAccountMenu, createAppShell, createAppSwitcher } from '@mosaic-home/design-system/web';
+
+const account = createAccountMenu({
+  user: null, // unknown while loading: a neutral avatar
+  items: [{ value: 'appearance', label: 'Appearance', icon: mdiPaletteOutline, href: '#appearance' }],
+  signOut: { href: '/sign-out' }, // a plain link: your app decides where signing out goes
+});
+const apps = createAppSwitcher({
+  apps: [
+    { id: 'notes', label: 'Notes', href: 'https://notes.example.org/' },
+    { id: 'lists', label: 'Lists', href: 'https://lists.example.org/' },
+  ],
+  current: 'notes',
+});
+document.body.append(createAppShell({ title: 'Notes', actions: [apps.el, account.el] }).el);
+
+account.setUser({ name: 'Sam Lee', email: 'sam@example.org', pictureUrl: 'https://…/sam.png' });
+```
+
+The avatar shows the picture (loaded without a referrer), or the initials on a colour picked from the name when
+there is no picture or it fails to load. React: `<AppSwitcher apps={…} current="notes" />` and
+`<AccountMenu user={me} items={…} signOut={{ href: '/sign-out' }} />`.
+
+**Shared preferences.** A preference store keeps the values on the device (so the first paint uses the last look
+and the app works offline) and, when you give it one, in a `PreferenceStorage` of your own: two calls to your
+server. The newer `updatedAt` wins when the two differ; a save that fails is retried with the next change.
+
+```ts
+import { bindAppearance, createAppearanceSettings, createPreferenceStore, type PreferenceStorage } from '@mosaic-home/design-system/web';
+
+const storage: PreferenceStorage = {
+  async load() {
+    const r = await fetch('/api/preferences'); // { values, updatedAt }, or { values: {}, updatedAt: 0 }
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  },
+  async save(values, updatedAt) {
+    const r = await fetch('/api/preferences', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ values, updatedAt }),
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  },
+};
+
+const store = createPreferenceStore({ key: 'my-app.preferences', storage });
+bindAppearance(store, document.documentElement, { deviceClass: 'auto' }); // the chosen look on <html>; follows the
+// system's dark or light while none is chosen, and the viewport (phone below 640 px, tablet from it)
+settingsPage.append(createAppearanceSettings({ store }).el);
+```
+
+The look lives under the `appearance` key as `{ look, corners, density }` (each null for "as it comes");
+`normaliseAppearance` and `resolveAppearance` in `/tokens` read it anywhere, React Native included. Keep your own
+keys next to it, prefixed with your app's name (`notes.sort`), so apps sharing the storage don't collide. Without
+`storage`, the store keeps the values on this device only. React: `usePreferences(store)`,
+`useAppearance(store)`, `<AppearanceSettings store={store} />`, and `bindAppearance(store)` in an effect.
+
+## 7. Make it yours
 
 - **The component gallery** shows every component in every theme, with copyable TypeScript and React code.
 - **The theme studio** builds a theme of your own from a few colours and a character, checks its contrast and

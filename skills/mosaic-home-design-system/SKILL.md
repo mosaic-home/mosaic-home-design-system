@@ -75,6 +75,16 @@ import { ThemeProvider } from '@mosaic-home/design-system/react';
 - The public classes are `mh-<component>`, `mh-<component>__<part>` and `mh-<component>--<modifier>`. Prefer
   options over overriding them.
 
+## Account, apps and shared preferences
+
+- Title bar: `createAppShell({ title, actions: [createAppSwitcher({ apps, current }).el, createAccountMenu({ user, items, signOut: { href } }).el] })`
+  (React: `actions={<><AppSwitcher …/><AccountMenu …/></>}`). `user: null` while loading; `setUser` later.
+- Preferences: `const store = createPreferenceStore({ key: 'my-app.preferences', storage })`, where `storage` is
+  the app's own `{ load(), save(values, updatedAt) }` (optional: device-only without it). `bindAppearance(store)`
+  applies the chosen look (`appearance` key) and follows the system while none is chosen;
+  `createAppearanceSettings({ store })` / `<AppearanceSettings store={store} />` is the picker. Prefix an app's own
+  keys with its name (`notes.sort`). Looks and `resolveAppearance` are in `/tokens`.
+
 ## Custom themes
 
 ```ts

@@ -75,6 +75,27 @@ import { Button, ThemeProvider } from '@mosaic-home/design-system/react';
 </ThemeProvider>;
 ```
 
+### Account, apps and shared preferences
+
+Apps that belong together can share one title bar (an app switcher and an account menu in the app shell's
+`actions`) and one set of preferences, the chosen look above all, across apps and devices:
+
+```ts
+import { bindAppearance, createAccountMenu, createAppShell, createAppSwitcher, createPreferenceStore } from '@mosaic-home/design-system/web';
+
+const store = createPreferenceStore({ key: 'my-app.preferences', storage: myPreferenceStorage }); // storage optional
+bindAppearance(store); // the person's look on <html>, or the system's dark or light one
+
+const apps = createAppSwitcher({ apps: [{ id: 'notes', label: 'Notes', href: '/notes/' }], current: 'notes' });
+const account = createAccountMenu({ user: { name: 'Sam Lee', email: 'sam@example.org' }, signOut: { href: '/sign-out' } });
+document.body.append(createAppShell({ title: 'Notes', actions: [apps.el, account.el] }).el);
+```
+
+`myPreferenceStorage` is two calls to your own server (`load` and `save`); the store keeps a copy on the device, so
+the first paint uses the last look and the app works offline. `createAppearanceSettings({ store })` is the page
+where a person picks one of `LOOKS` (ready-made themes, dark and light), corners and spacing. See
+[getting started](docs/getting-started.md#6-account-apps-and-shared-preferences) for the storage and React.
+
 ### Only what you use
 
 The JavaScript is plain ES modules, one file per component, so a bundler keeps only the components you import.
@@ -90,7 +111,7 @@ import '@mosaic-home/design-system/css/charts';
 | Group | Components |
 |---|---|
 | `core` | Built-in themes and base styles (every group includes it) |
-| `foundations` | Text, accent headline, icons, keyboard keys, dividers, backdrop, boot splash |
+| `foundations` | Text, accent headline, icons, keyboard keys, dividers, backdrop, boot splash, appearance settings |
 | `actions` | Buttons, icon buttons, button groups, links, favourite toggle |
 | `choice-inputs` | Checkboxes, radios, switches, segmented controls, toggle groups, chips, sliders, dials, click wheel, stepper, rating |
 | `text-inputs` | Fields, text fields and areas, search, composer, number, secret, hotkey and duration fields, command bar, selects, transfer list |
@@ -101,7 +122,7 @@ import '@mosaic-home/design-system/css/charts';
 | `data-display` | Cards, lists, tiles, avatars, accordion, tree, data table, property list, carousel, timeline, QR code, forecast strip, media list |
 | `charts` | Sparkline, trend, bar chart, month grid, meters, waveform, histogram, curves editor |
 | `media` | Media timeline, transport, layers panel, zoom control, transform fields, inspector, compare slider, zoomable image, maps |
-| `layout` | Screen, stacks, split pane, panels, scroll panel, toolbar, status bar, app shell, reorderable list, swipe row, onboarding |
+| `layout` | Screen, stacks, split pane, panels, scroll panel, toolbar, status bar, app shell, account menu, app switcher, reorderable list, swipe row, onboarding |
 | `home` | Every home control and screen (thermostat, lights, media player, energy, security, …) |
 
 Without a bundler, link `css/core.css` and then each group's `css/<group>.css` in the order of this table; the

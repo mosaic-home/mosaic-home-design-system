@@ -524,6 +524,140 @@
 }
 .mh-app-shell__status { min-width: 0; }
 
+/* A nav rail in the bottom slot becomes a tab bar: one row of equal items, icon above label. Labels shrink a step
+   from six items on and end in an ellipsis when they still don't fit (the full name stays in the DOM). */
+.mh-app-shell--nav-bottom .mh-app-shell__nav:has(> .mh-nav-rail),
+:is([data-mh-device='phone'], [data-mh-device='wearable']) .mh-app-shell--nav-auto .mh-app-shell__nav:has(> .mh-nav-rail) {
+  border-top: var(--mh-border-width) solid var(--mh-divider);
+  background: var(--mh-surface-solid);
+}
+.mh-app-shell--nav-bottom .mh-app-shell__nav > .mh-nav-rail,
+:is([data-mh-device='phone'], [data-mh-device='wearable']) .mh-app-shell--nav-auto .mh-app-shell__nav > .mh-nav-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+  height: auto;
+  padding: var(--mh-space-xxs);
+  overflow: visible;
+}
+:is(.mh-app-shell--nav-bottom, [data-mh-device='phone'] .mh-app-shell--nav-auto, [data-mh-device='wearable'] .mh-app-shell--nav-auto) .mh-app-shell__nav > .mh-nav-rail .mh-nav-rail__list { display: contents; }
+:is(.mh-app-shell--nav-bottom, [data-mh-device='phone'] .mh-app-shell--nav-auto, [data-mh-device='wearable'] .mh-app-shell--nav-auto) .mh-app-shell__nav > .mh-nav-rail .mh-nav-rail__entry { min-width: 0; }
+:is(.mh-app-shell--nav-bottom, [data-mh-device='phone'] .mh-app-shell--nav-auto, [data-mh-device='wearable'] .mh-app-shell--nav-auto) .mh-app-shell__nav > .mh-nav-rail .mh-nav-rail__item { width: 100%; min-width: 0; padding-inline: 0; }
+:is(.mh-app-shell--nav-bottom, [data-mh-device='phone'] .mh-app-shell--nav-auto, [data-mh-device='wearable'] .mh-app-shell--nav-auto) .mh-app-shell__nav > .mh-nav-rail .mh-nav-rail__indicator { width: min(var(--_pill-w), 100%); }
+:is(.mh-app-shell--nav-bottom, [data-mh-device='phone'] .mh-app-shell--nav-auto, [data-mh-device='wearable'] .mh-app-shell--nav-auto) .mh-app-shell__nav > .mh-nav-rail .mh-nav-rail__label { max-width: 100%; padding-inline: var(--mh-space-xxs); }
+:is(.mh-app-shell--nav-bottom, [data-mh-device='phone'] .mh-app-shell--nav-auto, [data-mh-device='wearable'] .mh-app-shell--nav-auto) .mh-app-shell__nav > .mh-nav-rail:has(.mh-nav-rail__entry:nth-child(6)) .mh-nav-rail__label {
+  padding-inline: 0;
+  font-size: calc(var(--mh-text-caption) * 0.88);
+  letter-spacing: -0.01em;
+}
+
+/* Account menu ------------------------------------------------------------------------------------------------ */
+
+.mh-account-menu {
+  --_s: var(--mh-control-md);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--_s);
+  height: var(--_s);
+  padding: 0;
+  border: 0;
+  border-radius: var(--mh-radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--mh-duration-fast);
+}
+.mh-account-menu:hover,
+.mh-account-menu[aria-expanded='true'] { background: var(--mh-hover); }
+.mh-account-menu__avatar { pointer-events: none; }
+.mh-account-menu__avatar--empty { background: var(--mh-surface-raised); color: var(--mh-text-muted); }
+.mh-account-menu__person { width: 62%; height: 62%; }
+.mh-account-menu__menu { min-width: min(260px, calc(100vw - 2 * var(--mh-space-sm))); }
+.mh-account-menu__header {
+  display: flex;
+  align-items: center;
+  gap: var(--mh-space-sm);
+  min-width: 0;
+  margin-bottom: var(--mh-space-xs);
+  padding: var(--mh-space-sm) var(--mh-space-sm) var(--mh-space-md);
+  border-bottom: var(--mh-border-width) solid var(--mh-divider);
+}
+.mh-account-menu__who { display: grid; min-width: 0; }
+.mh-account-menu__name,
+.mh-account-menu__email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mh-account-menu__name { font-weight: 600; line-height: 1.3; color: var(--mh-heading); }
+.mh-account-menu__email { font-size: var(--mh-text-caption); color: var(--mh-text-muted); }
+
+/* App switcher ------------------------------------------------------------------------------------------------ */
+
+.mh-app-switcher[aria-expanded='true'] { background: var(--mh-hover); color: var(--mh-text); }
+.mh-app-switcher__popover { width: min(360px, calc(100vw - 2 * var(--mh-space-sm))); }
+.mh-app-switcher__popover .mh-popover__body { padding: var(--mh-space-sm); }
+.mh-app-switcher__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--_cols, 3), minmax(0, 1fr));
+  gap: var(--mh-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mh-app-switcher__cell { display: grid; min-width: 0; }
+.mh-app-switcher__tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--mh-space-xs);
+  min-width: 0;
+  min-height: var(--mh-control-lg);
+  padding: var(--mh-space-sm) var(--mh-space-xs);
+  border-radius: var(--mh-radius-md);
+  color: var(--mh-text);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--mh-duration-fast);
+}
+.mh-app-switcher__tile:hover { background: var(--mh-hover); }
+.mh-app-switcher__tile[aria-current='page'] { background: var(--mh-accent-soft); }
+.mh-app-switcher__tile:focus-visible { outline: var(--mh-focus-width) solid var(--mh-focus); outline-offset: calc(var(--mh-focus-width) * -1); }
+[data-mh-high-contrast] .mh-app-switcher__tile[aria-current='page'] { box-shadow: inset 0 0 0 var(--mh-border-width) var(--mh-outline); }
+.mh-app-switcher__icon {
+  --_c: var(--mh-accent);
+  display: inline-grid;
+  place-items: center;
+  width: var(--mh-control-lg);
+  height: var(--mh-control-lg);
+  overflow: hidden;
+  border-radius: var(--mh-radius-md);
+  background: color-mix(in srgb, var(--_c) 20%, var(--mh-surface-raised));
+  color: var(--_c);
+}
+[data-mh-mode='light'] .mh-app-switcher__icon { color: color-mix(in srgb, var(--_c) 70%, var(--mh-heading)); }
+.mh-app-switcher__icon .mh-icon { width: 55%; height: 55%; }
+.mh-app-switcher__icon--tone-1 { --_c: var(--mh-series-1); }
+.mh-app-switcher__icon--tone-2 { --_c: var(--mh-series-2); }
+.mh-app-switcher__icon--tone-3 { --_c: var(--mh-series-3); }
+.mh-app-switcher__icon--tone-4 { --_c: var(--mh-series-4); }
+.mh-app-switcher__icon--tone-5 { --_c: var(--mh-series-5); }
+.mh-app-switcher__icon--tone-6 { --_c: var(--mh-series-6); }
+.mh-app-switcher__image { width: 100%; height: 100%; object-fit: cover; }
+.mh-app-switcher__letter { font-size: var(--mh-text-title); font-weight: 600; line-height: 1; color: var(--mh-heading); }
+.mh-app-switcher__label { max-width: 100%; font-size: var(--mh-text-label); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.mh-app-switcher__description {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: var(--mh-text-caption);
+  line-height: 1.3;
+  color: var(--mh-text-muted);
+}
+.mh-app-switcher__empty { margin: 0; padding: var(--mh-space-sm); color: var(--mh-text-muted); }
+
 /* Reorderable list -------------------------------------------------------------------------------------------- */
 
 .mh-reorder { position: relative; min-width: 0; }

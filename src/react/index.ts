@@ -6,6 +6,7 @@
 //   <ThemeProvider theme="midnight"><Button>Save</Button></ThemeProvider>
 
 export { ThemeProvider, useTokens, type ThemeProviderProps } from './theme.tsx';
+export * from './preferences.ts';
 export * from './foundations.tsx';
 export * from './actions.tsx';
 export * from './text-inputs.tsx';

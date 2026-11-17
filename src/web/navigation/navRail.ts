@@ -21,8 +21,8 @@ export interface NavRailOptions {
   items: readonly NavRailItem[];
   /** Items pinned to the bottom (settings, profile). */
   footerItems?: readonly NavRailItem[];
-  /** Selected id. */
-  value?: string;
+  /** Selected id; null or undefined marks nothing (a page outside the navigation). */
+  value?: string | null;
   /** Accessible name of the navigation; default "Main". */
   label?: string;
   /** Labels beside the icons in a wider rail, instead of under them. */
@@ -36,8 +36,10 @@ export interface NavRailOptions {
 
 export interface NavRailHandle {
   el: HTMLElement;
+  /** The selected id, or '' when nothing is. */
   value(): string;
-  setValue(id: string): void;
+  /** Selects an item; null (or an unknown id's absence) marks nothing. */
+  setValue(id: string | null): void;
   setBadge(id: string, badge: NavRailBadge | null): void;
   setExpanded(expanded: boolean): void;
 }
@@ -70,7 +72,7 @@ export function navRailBadgeClass(badge: NavRailBadge): string {
 /**
  * `nav.mh-nav-rail` (`--expanded`, `--labels-selected | --labels-none`): an optional `__header`, then
  * `ul.mh-nav-rail__list` (and a `--footer` list) of `a | button.mh-nav-rail__item` (`aria-current="page"` on the
- * selected one). Each item has an `__indicator` pill around the icon with an optional `__badge` (`--dot`), and a
+ * selected one; none when `value` is null). Each item has an `__indicator` pill around the icon with an optional `__badge` (`--dot`), and a
  * `__label`. Native links and buttons, so Tab and Enter work as everywhere else.
  */
 export function createNavRail(options: NavRailOptions): NavRailHandle {
@@ -141,7 +143,15 @@ export function createNavRail(options: NavRailOptions): NavRailHandle {
   return {
     el,
     value: () => current,
-    setValue: (id) => select(id, false),
+    setValue(id) {
+      if (id === null || id === '') {
+        const previous = current;
+        current = '';
+        syncItem(previous);
+        return;
+      }
+      select(id, false);
+    },
     setBadge(id, badge) {
       badges.set(id, badge);
       syncItem(id);

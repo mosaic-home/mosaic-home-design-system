@@ -9,6 +9,8 @@ export const layoutReady: readonly string[] = [
   'toolbar',
   'status-bar',
   'app-shell',
+  'account-menu',
+  'app-switcher',
   'reorderable-list',
   'swipe-row',
   'onboarding',

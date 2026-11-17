@@ -1,6 +1,6 @@
 {
   "name": "@mosaic-home/design-system",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Mosaic Home design system: themes, tokens and components for home dashboards and apps. CSS + vanilla TypeScript, with React bindings.",
   "license": "MIT",
   "type": "module",
@@ -21,6 +21,7 @@
     "dist",
     "src",
     "tokens",
+    "CHANGELOG.md",
     "!src/**/*.test.ts",
     "!src/**/*.test.tsx"
   ],

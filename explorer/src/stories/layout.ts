@@ -5,7 +5,10 @@ import { createSwitch } from '../../../src/web/choice-inputs/switch.ts';
 import { createList } from '../../../src/web/data-display/list.ts';
 import { createCard } from '../../../src/web/data-display/card.ts';
 import { createText } from '../../../src/web/foundations/text.ts';
+import { mdiBookOpenVariant, mdiCogOutline, mdiFormatListChecks, mdiHomeOutline, mdiNoteTextOutline, mdiPaletteOutline } from '@mdi/js';
 import { createAppShell } from '../../../src/web/layout/appShell.ts';
+import { createAccountMenu, type AccountUser } from '../../../src/web/layout/accountMenu.ts';
+import { createAppSwitcher, type AppLink } from '../../../src/web/layout/appSwitcher.ts';
 import { createOnboarding } from '../../../src/web/layout/onboarding.ts';
 import { createPanel } from '../../../src/web/layout/panel.ts';
 import { createPanelGroup } from '../../../src/web/layout/panelGroup.ts';
@@ -34,6 +37,49 @@ const log = (): HTMLElement => {
   return out;
 };
 const rooms = ['Living room', 'Kitchen', 'Hall', 'Bedroom', 'Office', 'Bathroom', 'Garden', 'Garage', 'Attic', 'Utility room', 'Porch', 'Landing'];
+
+// A made-up portrait (no network), and a picture that fails to load.
+const PORTRAIT =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c28b"/><stop offset="1" stop-color="#d9775c"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><circle cx="32" cy="25" r="11" fill="#5b3a2e"/><path d="M12 62c2-13 10-20 20-20s18 7 20 20z" fill="#2f4a6d"/></svg>',
+  );
+const BROKEN_PICTURE = 'data:image/png;base64,broken';
+const SAMPLE_USER: AccountUser = { name: 'Sam Lee', email: 'sam@example.org', pictureUrl: PORTRAIT };
+const SAMPLE_APPS: AppLink[] = [
+  { id: 'home', label: 'Home', href: '#home', icon: mdiHomeOutline, description: 'Rooms and devices' },
+  { id: 'notes', label: 'Notes', href: '#notes', icon: mdiNoteTextOutline, description: 'Shared notes' },
+  { id: 'lists', label: 'Lists', href: '#lists', icon: mdiFormatListChecks, description: 'Shopping and to-dos' },
+  { id: 'recipes', label: 'Recipes', href: '#recipes', icon: mdiBookOpenVariant },
+  { id: 'garden', label: 'Garden', href: '#garden', description: 'No icon: its first letter' },
+];
+
+/** An app shell's title bar with the app switcher and the account menu, the way apps use them. */
+const titleBar = (options: { onSelect?: (value: string) => void } = {}): HTMLElement => {
+  const shell = createAppShell(
+    {
+      title: 'Notes',
+      subtitle: 'Shared notes',
+      actions: [
+        createAppSwitcher({ apps: SAMPLE_APPS, current: 'notes' }).el,
+        createAccountMenu({
+          user: SAMPLE_USER,
+          items: [
+            { value: 'settings', label: 'Settings', icon: mdiCogOutline },
+            { value: 'appearance', label: 'Appearance', icon: mdiPaletteOutline },
+          ],
+          signOut: { href: '#signed-out' },
+          onSelect: options.onSelect,
+        }).el,
+      ],
+      label: 'Notes',
+    },
+    createCard({ title: 'Groceries', body: muted('Milk, bread and two lemons.') }).el,
+  );
+  shell.el.style.height = '100%';
+  shell.el.style.minHeight = '0';
+  return fixedFrame(220, shell.el);
+};
 
 export const layoutStories: Story[] = [
   {
@@ -277,6 +323,43 @@ export const layoutStories: Story[] = [
       };
       return createStack({ gap: 'lg' }, caption('Navigation rail at the start (tablets, TVs)'), shell('start'), caption('Navigation at the bottom (phones, watches)'), shell('bottom')).el;
     },
+  },
+  {
+    id: 'account-menu',
+    render: () => {
+      const said = log();
+      const items = [
+        { value: 'settings', label: 'Settings', icon: mdiCogOutline },
+        { value: 'appearance', label: 'Appearance', icon: mdiPaletteOutline },
+      ];
+      const variant = (text: string, user: AccountUser | null): HTMLElement =>
+        h('div', { style: 'display: grid; justify-items: center; gap: var(--mh-space-xs); min-width: 0' }, createAccountMenu({ user, items, signOut: { href: '#signed-out' } }).el, caption(text));
+      return createStack(
+        { gap: 'lg' },
+        caption('In the title bar, beside the app switcher'),
+        titleBar({ onSelect: (value) => (said.textContent = `Chose ${value}.`) }),
+        said,
+        caption('Picture, initials (no picture, or it failed to load), and unknown while loading'),
+        createRow(
+          { gap: 'lg', wrap: true },
+          variant('Picture', SAMPLE_USER),
+          variant('No picture', { name: 'Alex Morgan', email: 'alex@example.org' }),
+          variant('Picture failed', { name: 'Jo Park', pictureUrl: BROKEN_PICTURE }),
+          variant('Loading', null),
+        ).el,
+      ).el;
+    },
+  },
+  {
+    id: 'app-switcher',
+    render: () =>
+      createStack(
+        { gap: 'lg' },
+        caption('In the title bar: press the grid for the other apps (this one is marked)'),
+        titleBar(),
+        caption('Icons from paths, images or the first letter'),
+        createRow({ gap: 'md' }, createAppSwitcher({ apps: SAMPLE_APPS, current: 'notes' }).el, createAppSwitcher({ apps: SAMPLE_APPS.slice(0, 2), label: 'Two apps' }).el).el,
+      ).el,
   },
   {
     id: 'reorderable-list',

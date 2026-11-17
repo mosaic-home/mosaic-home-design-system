@@ -1,4 +1,24 @@
-import { Fragment, createElement, useEffect, useRef, type HTMLAttributes, type ReactNode, type TransitionEvent } from 'react';
+import { mdiCheckCircle } from '@mdi/js';
+import { Fragment, createElement, useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type ReactNode, type TransitionEvent } from 'react';
+import { DEFAULT_APPEARANCE, LOOKS, isDefaultAppearance, lookForAppearance, type Appearance, type Look } from '../tokens/looks.ts';
+import type { Corners, Density } from '../tokens/types.ts';
+import { buttonClass } from '../web/actions/button.ts';
+import { updateAppearance } from '../web/appearance.ts';
+import {
+  APPEARANCE_LOOK_OWN,
+  APPEARANCE_SYSTEM_VALUE,
+  LOOK_PREVIEW_BARS,
+  cornerSegments,
+  defaultAppearanceSettingsLabels,
+  densitySegments,
+  lookCardTheme,
+  looksOfMode,
+  type AppearanceSettingsLabels,
+} from '../web/foundations/appearanceSettings.ts';
+import type { PreferenceStore } from '../web/preferences.ts';
+import { applyTheme } from '../web/theme.ts';
+import { SegmentedControl } from './choice-inputs.tsx';
+import { useAppearance } from './preferences.ts';
 import { iconPath, type IconName } from '../web/icons.ts';
 import { textClass, type TextTone, type TextVariant } from '../web/foundations/text.ts';
 import { accentHeadlineClass, splitAccent, type AccentHeadlineLevel, type AccentHeadlineSize, type AccentHeadlineTone } from '../web/foundations/accentHeadline.ts';
@@ -190,6 +210,142 @@ export function BootSplash({ name, message, progress, progressLabel = 'Starting'
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+// Appearance settings ------------------------------------------------------------------------------------------
+
+export interface AppearanceSettingsProps {
+  store: PreferenceStore;
+  looks?: readonly Look[];
+  labels?: Partial<AppearanceSettingsLabels>;
+  className?: string;
+}
+
+/** A span themed with `look` (and the person's overrides) as a local theme scope. */
+function LookScope({ look, appearance, className, children }: { look: Look; appearance: Appearance; className: string; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const { corners, density } = appearance;
+  useLayoutEffect(() => {
+    if (ref.current) applyTheme(lookCardTheme(look, { look: null, corners, density }), { deviceClass: 'phone' }, ref.current);
+  }, [look, corners, density]);
+  return (
+    <span ref={ref} className={className}>
+      {children}
+    </span>
+  );
+}
+
+function LookPreview({ labels }: { labels: AppearanceSettingsLabels }) {
+  return (
+    <span className="mh-look-card__preview" aria-hidden="true">
+      <span className="mh-look-card__eyebrow">{labels.preview.eyebrow}</span>
+      <span className="mh-look-card__value">{labels.preview.value}</span>
+      <span className="mh-look-card__bars">
+        {LOOK_PREVIEW_BARS.map((height, i) => (
+          <span key={i} className="mh-look-card__bar" style={{ '--_h': `${height}%` } as CSSProperties} />
+        ))}
+      </span>
+      <span className="mh-look-card__row">
+        <span className="mh-look-card__action">{labels.preview.action}</span>
+        <span className="mh-look-card__chip">{labels.preview.chip}</span>
+      </span>
+    </span>
+  );
+}
+
+function LookCard({ value, title, note, name, checked, modifier, onChoose, children }: { value: string; title: string; note: string; name: string; checked: boolean; modifier?: string; onChoose: (value: string) => void; children: ReactNode }) {
+  return (
+    <label className={cx('mh-look-card', modifier)} data-look={value}>
+      <input type="radio" className="mh-look-card__input mh-visually-hidden" name={name} value={value} checked={checked} onChange={() => onChoose(value)} />
+      {children}
+      <span className="mh-look-card__text">
+        <span className="mh-look-card__name">{title}</span>
+        <span className="mh-look-card__note">{note}</span>
+      </span>
+      <Icon icon={mdiCheckCircle} className="mh-look-card__check" />
+    </label>
+  );
+}
+
+/** Same DOM and classes as `createAppearanceSettings`; reads and writes the store's `appearance`. */
+export function AppearanceSettings({ store, looks = LOOKS, labels: given, className }: AppearanceSettingsProps) {
+  const labels: AppearanceSettingsLabels = { ...defaultAppearanceSettingsLabels, ...given };
+  const appearance = useAppearance(store, looks);
+  const name = useId();
+  const set = (patch: Partial<Appearance>): void => updateAppearance(store, patch, looks);
+  const selected = appearance.look ?? APPEARANCE_SYSTEM_VALUE;
+  const choose = (value: string): void => set({ look: value === APPEARANCE_SYSTEM_VALUE ? null : value });
+  const darkLook = lookForAppearance(DEFAULT_APPEARANCE, true, looks);
+  const lightLook = lookForAppearance(DEFAULT_APPEARANCE, false, looks);
+  const group = (title: string, children: ReactNode, wide = false) => (
+    <fieldset className="mh-appearance-settings__group">
+      <legend className="mh-appearance-settings__heading">{title}</legend>
+      <div className={cx('mh-appearance-settings__looks', wide && 'mh-appearance-settings__looks--wide')}>{children}</div>
+    </fieldset>
+  );
+  const cards = (mode: Look['mode']) =>
+    looksOfMode(looks, mode).map((look) => (
+      <LookCard key={look.id} value={look.id} title={look.name} note={look.note} name={name} checked={selected === look.id} onChoose={choose}>
+        <LookScope look={look} appearance={appearance} className="mh-look-card__scope">
+          <LookPreview labels={labels} />
+        </LookScope>
+      </LookCard>
+    ));
+  const dark = cards('dark');
+  const light = cards('light');
+  return (
+    <div className={cx('mh-appearance-settings', className)}>
+      <div className="mh-appearance-settings__tools">
+        <div className="mh-appearance-settings__tool mh-appearance-settings__tool--corners">
+          <span className="mh-appearance-settings__tool-label" aria-hidden="true">
+            {labels.corners}
+          </span>
+          <SegmentedControl
+            label={labels.corners}
+            size="small"
+            options={cornerSegments(labels)}
+            value={appearance.corners ?? APPEARANCE_LOOK_OWN}
+            onChange={(value) => set({ corners: value === APPEARANCE_LOOK_OWN ? null : (value as Corners) })}
+          />
+        </div>
+        <div className="mh-appearance-settings__tool mh-appearance-settings__tool--density">
+          <span className="mh-appearance-settings__tool-label" aria-hidden="true">
+            {labels.density}
+          </span>
+          <SegmentedControl
+            label={labels.density}
+            size="small"
+            options={densitySegments(labels)}
+            value={appearance.density ?? APPEARANCE_LOOK_OWN}
+            onChange={(value) => set({ density: value === APPEARANCE_LOOK_OWN ? null : (value as Density) })}
+          />
+        </div>
+        <button
+          type="button"
+          className={cx(buttonClass('text', 'small'), 'mh-appearance-settings__reset')}
+          disabled={isDefaultAppearance(appearance)}
+          onClick={() => set({ look: null, corners: null, density: null })}
+        >
+          <span className="mh-button__label">{labels.reset}</span>
+        </button>
+      </div>
+      {group(
+        labels.automatic,
+        <LookCard value={APPEARANCE_SYSTEM_VALUE} title={labels.system} note={labels.systemNote(darkLook.name, lightLook.name)} name={name} checked={selected === APPEARANCE_SYSTEM_VALUE} modifier="mh-look-card--system" onChoose={choose}>
+          <span className="mh-look-card__split">
+            {[darkLook, lightLook].map((look, i) => (
+              <LookScope key={i} look={look} appearance={appearance} className="mh-look-card__scope mh-look-card__half">
+                <LookPreview labels={labels} />
+              </LookScope>
+            ))}
+          </span>
+        </LookCard>,
+        true,
+      )}
+      {dark.length > 0 && group(labels.dark, dark)}
+      {light.length > 0 && group(labels.light, light)}
     </div>
   );
 }

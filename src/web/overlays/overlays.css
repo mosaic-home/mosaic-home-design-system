@@ -321,6 +321,7 @@
   color: inherit;
   font: inherit;
   text-align: start;
+  text-decoration: none;
   cursor: pointer;
 }
 .mh-menu__item:hover:not([aria-disabled='true']),

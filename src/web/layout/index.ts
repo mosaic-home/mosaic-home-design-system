@@ -64,6 +64,31 @@ export {
 export { createStatusBar, statusBarClass, statusBarItemClass, type StatusBarHandle, type StatusBarItem, type StatusBarOptions, type StatusBarTone } from './statusBar.ts';
 export { appShellClass, createAppShell, type AppShellHandle, type AppShellNav, type AppShellOptions } from './appShell.ts';
 export {
+  ACCOUNT_SIGN_OUT,
+  accountAvatarClass,
+  accountMenuEntries,
+  accountMenuLabel,
+  attachAccountMenu,
+  createAccountAvatar,
+  createAccountHeader,
+  createAccountMenu,
+  type AccountMenuHandle,
+  type AccountMenuItem,
+  type AccountMenuOptions,
+  type AccountUser,
+} from './accountMenu.ts';
+export {
+  appGridMove,
+  appSwitcherButtonClass,
+  appSwitcherColumns,
+  attachAppSwitcher,
+  createAppGrid,
+  createAppSwitcher,
+  type AppLink,
+  type AppSwitcherHandle,
+  type AppSwitcherOptions,
+} from './appSwitcher.ts';
+export {
   bindReorderableList,
   createReorderableList,
   defaultReorderMessages,

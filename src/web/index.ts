@@ -10,6 +10,8 @@
 
 export { append, cx, h, uid, type Attrs, type Child } from './dom.ts';
 export { applyTheme, listThemes, type ApplyThemeOptions } from './theme.ts';
+export { createPreferenceStore, type PreferenceStorage, type PreferenceStore, type PreferenceStoreOptions } from './preferences.ts';
+export { APPEARANCE_KEY, appearanceOf, bindAppearance, systemPrefersDark, updateAppearance, TABLET_MIN_WIDTH, viewportDeviceClass, type AppearanceBinding, type BindAppearanceOptions } from './appearance.ts';
 export { createIcon, iconPath, registerIcons, type IconName, type IconOptions } from './icons.ts';
 export { ICONS } from './icon-set.ts';
 

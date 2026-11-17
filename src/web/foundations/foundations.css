@@ -167,6 +167,118 @@
 }
 .mh-boot-splash__progress { width: min(100%, calc(var(--mh-control-lg) * 4)); }
 
+/* Appearance settings ----------------------------------------------------------------------------------------- */
+
+.mh-appearance-settings { display: grid; gap: var(--mh-space-lg); min-width: 0; container-type: inline-size; }
+.mh-appearance-settings__tools { display: flex; flex-wrap: wrap; align-items: end; gap: var(--mh-space-md) var(--mh-space-lg); min-width: 0; }
+.mh-appearance-settings__tool { display: grid; gap: var(--mh-space-xxs); min-width: 0; max-width: 100%; }
+/* Narrow: each control becomes a full-width grid of equal segments (corners 3 x 2, spacing 4 or 2 x 2) rather than
+   a row that clips; its corners ease from a pill to a panel so two rows still read as one control. */
+@container (max-width: 640px) {
+  .mh-appearance-settings__tool { flex: 1 1 100%; }
+  .mh-appearance-settings__tool .mh-segmented {
+    display: grid;
+    grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
+    width: 100%;
+    border-radius: min(var(--mh-radius-control), calc(var(--mh-radius-md) + var(--_inset)));
+  }
+  .mh-appearance-settings__tool--corners .mh-segmented { --_cols: 3; }
+  .mh-appearance-settings__tool--density .mh-segmented { --_cols: 4; }
+  .mh-appearance-settings__tool .mh-segmented__option { min-height: calc(var(--_h) - 2 * var(--_inset) - 2 * var(--mh-border-width)); }
+  .mh-appearance-settings__tool .mh-segmented__face { padding-inline: var(--mh-space-xs); }
+}
+@container (max-width: 440px) {
+  .mh-appearance-settings__tool--density .mh-segmented { --_cols: 2; }
+}
+.mh-appearance-settings__tool-label { font-size: var(--mh-text-label); font-weight: 600; color: var(--mh-text-muted); }
+.mh-appearance-settings__group { display: grid; gap: var(--mh-space-sm); min-width: 0; margin: 0; padding: 0; border: 0; }
+.mh-appearance-settings__heading {
+  padding: 0;
+  font-size: var(--mh-text-label);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mh-text-muted);
+}
+.mh-appearance-settings__looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--mh-control-lg) * 2.5)), 1fr));
+  gap: var(--mh-space-md);
+  min-width: 0;
+}
+/* The system card holds two previews: about two cards wide. */
+.mh-appearance-settings__looks--wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--mh-control-lg) * 5)), 1fr)); }
+
+/* One look: a preview in the look's own theme, its name and note in the page's. */
+.mh-look-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--mh-space-sm);
+  min-width: 0;
+  padding: var(--mh-space-sm);
+  border: var(--mh-border-width) solid var(--mh-outline-strong);
+  border-radius: var(--mh-radius-lg);
+  background: var(--mh-surface);
+  color: var(--mh-text);
+  cursor: pointer;
+  transition: border-color var(--mh-duration-fast), box-shadow var(--mh-duration-fast);
+}
+.mh-look-card:hover { border-color: var(--mh-text-muted); }
+.mh-look-card:has(.mh-look-card__input:checked) { border-color: var(--mh-accent); box-shadow: 0 0 0 var(--mh-focus-width) var(--mh-accent); }
+.mh-look-card:has(.mh-look-card__input:focus-visible) { outline: var(--mh-focus-width) solid var(--mh-focus); outline-offset: calc(var(--mh-focus-width) * 2); }
+.mh-look-card__scope {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--mh-radius-md);
+  background: var(--mh-backdrop);
+  color: var(--mh-text);
+}
+.mh-look-card__split { display: grid; grid-template-columns: 1fr 1fr; min-width: 0; overflow: hidden; border-radius: var(--mh-radius-md); }
+.mh-look-card__split > .mh-look-card__half { border-radius: 0; }
+.mh-look-card__split > .mh-look-card__half + .mh-look-card__half .mh-look-card__preview { margin-inline-start: 0; }
+.mh-look-card__preview {
+  display: grid;
+  gap: var(--mh-space-xs);
+  min-width: 0;
+  margin: var(--mh-space-xs);
+  padding: var(--mh-space-sm);
+  border: var(--mh-border-width) solid var(--mh-panel-outline);
+  border-radius: var(--mh-radius-md);
+  background: var(--mh-surface);
+  box-shadow: var(--mh-shadow-1);
+}
+.mh-look-card__eyebrow { overflow: hidden; font-size: var(--mh-text-caption); font-weight: 600; color: var(--mh-text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.mh-look-card__value { font-size: var(--mh-text-title); font-weight: 700; line-height: 1.1; color: var(--mh-heading); font-variant-numeric: tabular-nums; }
+.mh-look-card__bars { display: flex; align-items: flex-end; gap: var(--mh-space-xxs); height: var(--mh-control-sm); }
+.mh-look-card__bar { flex: 1 1 0; height: var(--_h); border-radius: var(--mh-radius-sm) var(--mh-radius-sm) 0 0; background: var(--mh-series-1); }
+.mh-look-card__bar:nth-child(2) { background: var(--mh-series-2); }
+.mh-look-card__bar:nth-child(3) { background: var(--mh-series-3); }
+.mh-look-card__bar:nth-child(4) { background: var(--mh-series-4); }
+.mh-look-card__bar:nth-child(5) { background: var(--mh-series-5); }
+.mh-look-card__bar:nth-child(6) { background: var(--mh-series-6); }
+.mh-look-card__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mh-space-xs); min-width: 0; overflow: hidden; }
+.mh-look-card__action,
+.mh-look-card__chip { padding: var(--mh-space-xxs) var(--mh-space-sm); border-radius: var(--mh-radius-control); font-size: var(--mh-text-caption); font-weight: 600; white-space: nowrap; }
+.mh-look-card__action { background: var(--mh-accent); color: var(--mh-on-accent); }
+.mh-look-card__chip { background: var(--mh-surface-raised); color: var(--mh-text); font-weight: 500; }
+.mh-look-card__text { display: grid; gap: var(--mh-space-xxs); min-width: 0; padding-inline: var(--mh-space-xxs); padding-inline-end: calc(var(--mh-control-sm) * 0.75); }
+.mh-look-card__name { font-weight: 600; line-height: 1.25; color: var(--mh-heading); }
+.mh-look-card__note { font-size: var(--mh-text-caption); line-height: 1.3; color: var(--mh-text-muted); }
+.mh-look-card__check {
+  position: absolute;
+  right: var(--mh-space-sm);
+  bottom: var(--mh-space-sm);
+  width: calc(var(--mh-control-sm) * 0.6);
+  height: calc(var(--mh-control-sm) * 0.6);
+  color: var(--mh-accent);
+  opacity: 0;
+  transition: opacity var(--mh-duration-fast);
+}
+.mh-look-card:has(.mh-look-card__input:checked) .mh-look-card__check { opacity: 1; }
+[data-mh-mode='light'] .mh-look-card__check { color: var(--mh-accent-dark); }
+
 @media (prefers-reduced-motion: reduce) {
   .mh-backdrop--drift,
   .mh-boot-splash__tile { animation: none; }

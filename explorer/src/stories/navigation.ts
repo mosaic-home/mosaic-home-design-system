@@ -6,13 +6,33 @@ import { createTabs } from '../../../src/web/navigation/tabs.ts';
 import { createBreadcrumbs } from '../../../src/web/navigation/breadcrumbs.ts';
 import { createDocumentTabs, type DocumentTabsHandle } from '../../../src/web/navigation/documentTabs.ts';
 import { createMenuBar, type MenuBarMenu } from '../../../src/web/navigation/menuBar.ts';
-import { createNavRail } from '../../../src/web/navigation/navRail.ts';
+import { createNavRail, type NavRailItem } from '../../../src/web/navigation/navRail.ts';
+import { createAppShell } from '../../../src/web/layout/appShell.ts';
 import { createPagination } from '../../../src/web/navigation/pagination.ts';
 import { createSteps } from '../../../src/web/navigation/steps.ts';
 import type { Story } from './types.ts';
 
 const panel = (text: string): HTMLElement => h('p', { class: 'mh-text--muted', style: 'margin: 0' }, text);
 const label = (text: string): HTMLElement => h('span', { class: 'ex-meta' }, text);
+
+const sevenItems: NavRailItem[] = [
+  { id: 'overview', label: 'Overview', icon: 'home' },
+  { id: 'transactions', label: 'Transactions', icon: 'refresh' },
+  { id: 'spending', label: 'Spending', icon: 'waveform' },
+  { id: 'destinations', label: 'Destinations', icon: 'share' },
+  { id: 'people', label: 'People', icon: 'user' },
+  { id: 'calendar', label: 'Calendar', icon: 'calendar', badge: 2, badgeLabel: '2 today' },
+  { id: 'settings', label: 'Settings', icon: 'settings' },
+];
+
+/** A phone-sized app shell with the rail in its bottom slot. */
+const bottomBar = (items: readonly NavRailItem[], value: string | null): HTMLElement => {
+  const rail = createNavRail({ items, value, label: 'Sections' });
+  const shell = createAppShell({ title: 'Home', nav: rail.el, navPosition: 'bottom', label: 'Home' }, panel('Content scrolls above the bar.'));
+  shell.el.style.height = '100%';
+  shell.el.style.minHeight = '0';
+  return h('div', { class: 'ex-bottom-bar', style: 'width: min(360px, 100%); height: 260px; display: flex; flex-direction: column; overflow: hidden; border: var(--mh-border-width) solid var(--mh-outline); border-radius: var(--mh-radius-md)' }, shell.el);
+};
 
 export const navigationStories: Story[] = [
   {
@@ -266,6 +286,9 @@ export const navigationStories: Story[] = [
         h('div', { class: 'ex-stack' }, label('labels; the menu button expands it'), frame(rail.el)),
         h('div', { class: 'ex-stack' }, label('selected label only'), frame(createNavRail({ items, footerItems, value: 'rooms', labels: 'selected', label: 'Sections, compact' }).el)),
         h('div', { class: 'ex-stack' }, label('expanded'), frame(createNavRail({ items, footerItems, value: 'alerts', expanded: true, label: 'Sections, expanded' }).el)),
+        h('div', { class: 'ex-stack' }, label('in an app shell at phone width: a bottom bar (5 items)'), bottomBar(items, 'home')),
+        h('div', { class: 'ex-stack' }, label('7 items, long names'), bottomBar(sevenItems, 'transactions')),
+        h('div', { class: 'ex-stack' }, label('no current item (a page outside the navigation)'), bottomBar(items, null)),
       );
     },
   },

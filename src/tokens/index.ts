@@ -10,3 +10,19 @@ export { homeColorVariables, homeColors, type HomeColors } from './home.ts';
 export { PREFIX, colorVariables, customThemeStylesheet, sizeVariables, themeVariables, themesStylesheet } from './css.ts';
 export { PALETTE_ROLES, THEME_ID, checkContrast, deriveTheme, validateTheme, type ContrastCheck, type ThemeSeed, type ThemeValidation } from './custom.ts';
 export { TOKENS_FORMAT, exportTokens } from './export.ts';
+export {
+  APPEARANCE_CORNERS,
+  APPEARANCE_DENSITIES,
+  DEFAULT_APPEARANCE,
+  DEFAULT_DARK_LOOK,
+  DEFAULT_LIGHT_LOOK,
+  LOOKS,
+  appearanceCharacter,
+  isDefaultAppearance,
+  lookById,
+  lookForAppearance,
+  normaliseAppearance,
+  resolveAppearance,
+  type Appearance,
+  type Look,
+} from './looks.ts';

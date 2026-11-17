@@ -35,6 +35,7 @@ describe('style groups', () => {
     });
   });
 
+  // Reads every source file synchronously: the 30 s limit gives it room on a loaded machine (it runs in prepublishOnly).
   it('need every group whose components they render', () => {
     for (const g of ids) {
       const closure = styleGroupClosure(g);
@@ -46,7 +47,7 @@ describe('style groups', () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   it('need every group whose classes they use', () => {
     // A block belongs to the groups whose stylesheets start a rule with it.

@@ -35,7 +35,7 @@ export interface IconButtonHandle {
 }
 ```
 
-`createMenu` (types in `dist/web/overlays/menu.d.ts`): `.mh-menu` (`role="menu"`): a list of `.mh-menu__item` actions (`--danger`, `aria-disabled`) and `.mh-menu__separator`s, anchored to a button. Arrow keys, Home and End move a roving focus, typing a letter jumps to the next item starting with it, Enter or Space chooses, Escape closes back to the button, Tab closes.
+`createMenu` (types in `dist/web/overlays/menu.d.ts`): `.mh-menu` (`role="menu"`): a list of `.mh-menu__item` actions (`--danger`, `aria-disabled`) and `.mh-menu__separator`s (items with `href` are links), under an optional `header`, anchored to a button. Arrow keys, Home and End move a roving focus, typing a letter jumps to the next item starting with it, Enter or Space chooses, Escape closes back to the button, Tab closes.
 
 ```ts
 export function createMenu(options: MenuOptions): MenuHandle;
@@ -49,6 +49,8 @@ export interface MenuOptions {
   placement?: MenuPlacement;
   /** Portals into the nearest `[data-mh-theme]` ancestor of this element (default: the anchor's). */
   container?: HTMLElement | null;
+  /** Shown above the items (`role="none"`, not focusable): who is signed in, a short note. */
+  header?: HTMLElement;
 }
 
 export interface MenuHandle {
@@ -57,6 +59,8 @@ export interface MenuHandle {
   close(): void;
   isOpen(): boolean;
   setItems(items: readonly MenuEntry[]): void;
+  /** Replaces the header (null removes it). */
+  setHeader(header: HTMLElement | null): void;
   /** Detaches the menu and its listeners from the anchor. */
   destroy(): void;
 }
@@ -71,6 +75,8 @@ export interface MenuItem {
   shortcut?: string;
   danger?: boolean;
   disabled?: boolean;
+  /** Makes the item a link (`<a role="menuitem">`) that goes there when chosen; `onSelect` still runs first. */
+  href?: string;
 }
 ```
 

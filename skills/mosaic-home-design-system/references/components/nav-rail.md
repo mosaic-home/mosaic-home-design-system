@@ -8,7 +8,7 @@ Group: Navigation. Styles: `import '@mosaic-home/design-system/css/navigation';`
 
 ## Web API
 
-`createNavRail` (types in `dist/web/navigation/navRail.d.ts`): `nav.mh-nav-rail` (`--expanded`, `--labels-selected | --labels-none`): an optional `__header`, then`ul.mh-nav-rail__list` (and a `--footer` list) of `a | button.mh-nav-rail__item` (`aria-current="page"` on theselected one). Each item has an `__indicator` pill around the icon with an optional `__badge` (`--dot`), and a`__label`. Native links and buttons, so Tab and Enter work as everywhere else.
+`createNavRail` (types in `dist/web/navigation/navRail.d.ts`): `nav.mh-nav-rail` (`--expanded`, `--labels-selected | --labels-none`): an optional `__header`, then`ul.mh-nav-rail__list` (and a `--footer` list) of `a | button.mh-nav-rail__item` (`aria-current="page"` on theselected one; none when `value` is null). Each item has an `__indicator` pill around the icon with an optional `__badge` (`--dot`), and a`__label`. Native links and buttons, so Tab and Enter work as everywhere else.
 
 ```ts
 export function createNavRail(options: NavRailOptions): NavRailHandle;
@@ -17,8 +17,8 @@ export interface NavRailOptions {
   items: readonly NavRailItem[];
   /** Items pinned to the bottom (settings, profile). */
   footerItems?: readonly NavRailItem[];
-  /** Selected id. */
-  value?: string;
+  /** Selected id; null or undefined marks nothing (a page outside the navigation). */
+  value?: string | null;
   /** Accessible name of the navigation; default "Main". */
   label?: string;
   /** Labels beside the icons in a wider rail, instead of under them. */
@@ -32,8 +32,10 @@ export interface NavRailOptions {
 
 export interface NavRailHandle {
   el: HTMLElement;
+  /** The selected id, or '' when nothing is. */
   value(): string;
-  setValue(id: string): void;
+  /** Selects an item; null (or an unknown id's absence) marks nothing. */
+  setValue(id: string | null): void;
   setBadge(id: string, badge: NavRailBadge | null): void;
   setExpanded(expanded: boolean): void;
 }
@@ -81,13 +83,13 @@ document.body.append(rail.el);
 `NavRail` (types in `dist/react/navigation.d.ts`): Same DOM and classes as `createNavRail`; controlled through `value` / `onChange`.
 
 ```ts
-export function NavRail({ items, footerItems, value = '', onChange, label = 'Main', expanded, labels = 'all', header, className }: NavRailProps);
+export function NavRail({ items, footerItems, value = null, onChange, label = 'Main', expanded, labels = 'all', header, className }: NavRailProps);
 
 export interface NavRailProps {
   items: readonly NavRailItem[];
   footerItems?: readonly NavRailItem[];
-  /** Controlled: the selected id. */
-  value?: string;
+  /** Controlled: the selected id; null or undefined marks nothing. */
+  value?: string | null;
   onChange?: (id: string) => void;
   label?: string;
   expanded?: boolean;
