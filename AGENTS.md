@@ -79,6 +79,6 @@ Follow `src/web/actions/button.ts` and `src/react/actions.tsx`:
 - `npm run check`: generated files (tokens, the skill, the demo in `docs/`) up to date, lint, typecheck, tests. After changing a
   component's options, an example or the docs, run `npm run skill`.
 - `npm run explorer` for a live view; `npm run demo` rebuilds the committed demo site in `docs/` (GitHub Pages,
-  no CI: the owner commits the build). `npm run check` fails while the demo is out of date. Check a visual change in at
+  no CI: the build is committed). `npm run check` fails while the demo is out of date. Check a visual change in at
   least a dark and a light theme, phone and tablet, and with corners `square` and density `compact`.
 - Tools are TypeScript run directly by Node 22.18+ (`node tools/build-tokens.ts`).
